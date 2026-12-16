@@ -1,0 +1,111 @@
+// Requires hk, uv, Python 3 and the tools for make check.
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+min_hk_version = "2.17.0"
+fail_fast = false
+recheck_after_fix = true
+
+local function preCommitCheck(name: String): CommandSpec = new CommandSpec {
+  command = new Command {
+    argv = List("uvx", "--from", "pre-commit-hooks==6.0.0", name, "--", "{{files}}")
+  }
+  effect = "read"
+}
+
+// Stop after fixes so the author can review and stage them.
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stage = false
+    fail_on_fix = true
+    stash = "git"
+  }
+}
+
+steps {
+  ["hk-validate"] = Builtins.hk_validate
+  ["project-check"] {
+    check = new CommandSpec {
+      command = new Command {
+        argv = List("make", "check")
+      }
+      effect = "read"
+    }
+  }
+  ["unicode-smuggling-guard"] {
+    glob = "**/*"
+    cache = true
+    check = new CommandSpec {
+      command = new Command {
+        argv = List("uvx", "unicode-smuggling-guard==1.4.0", "--", "{{files}}")
+      }
+      effect = "read"
+    }
+  }
+  ["fix-byte-order-marker"] = Builtins.byte_order_marker
+  // Include extensionless keys and text beginning with a PEM header.
+  ["detect-private-key"] = (Builtins.detect_private_key) {
+    glob = "**/*"
+    types = null
+    cache = true
+  }
+  // Run upstream parsers through uv, without a second hook manager.
+  ["check-toml"] {
+    glob = "**/*.toml"
+    cache = true
+    check = preCommitCheck("check-toml")
+  }
+  ["check-json"] {
+    glob = "**/*.json"
+    cache = true
+    check = preCommitCheck("check-json")
+  }
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-portable-filenames"] = Builtins.check_portable_filenames
+  // Leave trailing spaces in string literals and examples to syntax-aware tools.
+  ["end-of-file-fixer"] = Builtins.newlines
+  ["mixed-line-ending"] {
+    types = List("text")
+    cache = true
+    // Normalize CRLF as well as lone CR characters.
+    local lfCommand = (mode: String) -> new Command {
+      argv = List("python3", "-c", #"""
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        mode, *files = sys.argv[1:]
+        failed = False
+        for name in files:
+            target = Path(name).resolve()
+            raw = target.read_bytes()
+            if b"\r" not in raw:
+                continue
+            if mode == "check":
+                print(f"CR line ending: {name}", file=sys.stderr)
+                failed = True
+                continue
+            with TemporaryDirectory(dir=target.parent) as directory:
+                tmp = Path(directory) / "normalized"
+                tmp.write_bytes(raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+                tmp.chmod(target.stat().st_mode & 0o777)
+                tmp.replace(target)
+        sys.exit(failed)
+        """#, mode, "{{files}}")
+    }
+    check = new CommandSpec { command = lfCommand("check"); effect = "read" }
+    fix = new CommandSpec { command = lfCommand("fix"); effect = "write" }
+  }
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["destroyed-symlinks"] = Builtins.destroyed_symlinks
+  ["check-yaml"] {
+    glob = List("**/*.yaml", "**/*.yml")
+    cache = true
+    check = preCommitCheck("check-yaml")
+  }
+  ["check-shebang-scripts-are-executable"] = Builtins.check_shebang_scripts_are_executable
+  ["check-executables-have-shebangs"] = Builtins.check_executables_have_shebangs
+}

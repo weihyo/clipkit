@@ -1,0 +1,22 @@
+# Operating system files
+.DS_Store
+._*
+.Trash-*/
+.nfs*
+
+# Editor backups
+*.swp
+*.swo
+*~
+
+# Local worktrees
+/.worktrees/
+
+# Local environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Cargo build output. Keep Cargo.lock under version control.
+/target/
