@@ -104,14 +104,29 @@ impl ClipboardBatch {
         self
     }
 
-    /// Validate an existing static PNG before publishing its original bytes.
-    /// On Windows also prepare a DIBV5 for applications without PNG support.
+    /// Validate a static PNG of at most [`crate::MAX_READ_BYTES`] bytes.
+    /// See [`Self::validated_png_with_limit`] to change the encoded size limit.
     ///
     /// # Errors
     /// Rejects corrupt or oversized images before changing the clipboard.
     #[cfg(feature = "image")]
     pub fn validated_png(self, png: Vec<u8>) -> Result<Self> {
-        if png.len() > crate::MAX_READ_BYTES {
+        self.validated_png_with_limit(png, crate::MAX_READ_BYTES)
+    }
+
+    /// Validate a static PNG and add its original bytes without re-encoding.
+    /// On Windows also prepare a DIBV5 for applications without PNG support.
+    ///
+    /// `max_encoded_bytes` applies only to this PNG. It does not change the
+    /// decoded pixel limit or the clipboard read budget. Bound the input when
+    /// loading it: this method receives an already allocated buffer.
+    ///
+    /// # Errors
+    /// Returns [`ClipboardError::TooLarge`] if the encoded bytes or decoded
+    /// pixels exceed their limits. Rejects invalid PNG data before submission.
+    #[cfg(feature = "image")]
+    pub fn validated_png_with_limit(self, png: Vec<u8>, max_encoded_bytes: usize) -> Result<Self> {
+        if png.len() > max_encoded_bytes {
             return Err(ClipboardError::TooLarge);
         }
         if !png.ends_with(b"\x00\x00\x00\x00IEND\xaeB\x60\x82") {

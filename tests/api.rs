@@ -46,6 +46,14 @@ fn test_cached_png_rejects_corrupt_stream_and_obeys_pixel_budget()
     ClipboardBatch::new()
         .validated_png(bytes.clone())?
         .validate()?;
+    let limit = bytes.len();
+    ClipboardBatch::new()
+        .validated_png_with_limit(bytes.clone(), limit)?
+        .validate()?;
+    assert!(matches!(
+        ClipboardBatch::new().validated_png_with_limit(bytes.clone(), limit - 1),
+        Err(ClipboardError::TooLarge)
+    ));
     let payload = ClipboardImage::from_bytes(ImageEncoding::Png, bytes.clone());
     assert_eq!(
         payload.with_decode_limit(23).decode(),
@@ -61,6 +69,10 @@ fn test_cached_png_rejects_corrupt_stream_and_obeys_pixel_budget()
         .position(|chunk| chunk == b"IDAT")
         .ok_or("no IDAT")?;
     bytes[pos + 4] ^= 0xff;
-    assert!(ClipboardBatch::new().validated_png(bytes).is_err());
+    assert!(
+        ClipboardBatch::new()
+            .validated_png_with_limit(bytes, usize::MAX)
+            .is_err()
+    );
     Ok(())
 }
