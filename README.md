@@ -2,16 +2,18 @@
 
 Read, write and watch the regular clipboard on macOS, Windows and Linux. The library needs no GUI, executor or history database.
 
-## Use a local checkout
+## Getting started
 
-Use Rust 1.100 or newer. The crate is not on crates.io yet. Clone [weihyo/clipkit](https://github.com/weihyo/clipkit) next to your application and add this dependency to the application's `Cargo.toml`:
+Use Rust 1.100 or newer. Add the [crate](https://crates.io/crates/clipkit) to your application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-clipkit = { path = "../clipkit" }
+clipkit = "0.1"
 ```
 
-Add `features = ["image", "wayland"]` to the dependency if you need image decoding and native Wayland access. The examples below need a desktop session. The first one replaces the clipboard when called.
+For image decoding and native Wayland access, use `clipkit = { version = "0.1", features = ["image", "wayland"] }` instead. To test a sibling checkout, replace the version with `path = "../clipkit"` in the table. See the [API documentation](https://docs.rs/clipkit/) for the full interface.
+
+The examples below need a desktop session. The first one replaces the clipboard when called.
 
 For plain text, use `clipboard.set_text("hello")?` and `clipboard.get_text()?` on a mutable `Clipboard`. Use a batch and a read closure when the formats belong to the same copy:
 

@@ -1,6 +1,6 @@
 # clipkit
 
-A standalone Rust library for the regular system clipboard on macOS, Windows, X11 and Wayland. The source is public on [GitHub](https://github.com/weihyo/clipkit). Keep `publish = false` until a release is approved. Get explicit approval before committing, pushing, changing remotes or publishing to a registry.
+A standalone Rust library for the regular system clipboard on macOS, Windows, X11 and Wayland. The source is public on [GitHub](https://github.com/weihyo/clipkit). Get explicit approval before committing, pushing, changing remotes or publishing to a registry. A stable version tag can publish to crates.io.
 
 ## Entry points
 
@@ -19,3 +19,9 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 - Keep history, capture policy, GUI runtimes and automatic paste outside the crate. The default build must not require image codecs or Wayland.
 - Read related representations from one source and validate it before returning owned data. Never log clipboard contents or paths.
 - Preserve the distinction between rejected, partial and uncertain writes. Do not retry an operation that may already have changed the clipboard.
+
+## Releases
+
+- Publish only `clipkit` to crates.io. Run `make check`, `make test` and `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`. Review `cargo package --locked --list` and run `cargo publish --locked --registry crates-io --dry-run` on the clean release commit.
+- After the first manual release, bind [release.yml](.github/workflows/release.yml) to the `crates-io` GitHub environment in [Trusted Publishing](https://crates.io/docs/trusted-publishing). Set the repository variable `CRATES_IO_PUBLISH` to `true` only after verifying the binding. Never store an API token in GitHub.
+- For subsequent releases, push an annotated `vMAJOR.MINOR.PATCH` tag matching the package version on a verified commit from `main`. Branch pushes only run checks. On failure, check the registry before retrying the same tag. The [release planner](scripts/check_crate_release.py) skips an existing version only if its archive, source commit and repository path match. Do not move release tags or retry a conflicting or yanked version.

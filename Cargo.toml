@@ -10,7 +10,10 @@ include = ["src/**", "tests/**", "README.md", "LICENSE", "Cargo.lock"]
 license = "MIT"
 keywords = ["clipboard", "wayland", "x11", "desktop"]
 categories = ["os", "api-bindings"]
-publish = false
+publish = ["crates-io"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = []
