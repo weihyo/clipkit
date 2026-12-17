@@ -1,6 +1,6 @@
 ---
 name: contribution-flow
-description: Repository contribution workflow for clipkit changes intended for commit. Covers Issue handling, branch setup, verification gates, commit and PR conventions, pre-merge squash-rebase, CI checks, rebase merge authorization, and local cleanup.
+description: Repository contribution workflow for clipkit changes intended for commit. Covers Issue handling, branch setup, changelog updates, verification gates, commit and PR conventions, pre-merge squash-rebase, CI checks, rebase merge authorization, and local cleanup.
 ---
 
 # Contribution flow
@@ -16,10 +16,10 @@ Maintain these repository-specific settings to match the project configuration; 
 - **Issue policy**: Optional; link an existing Issue with `Closes #<issue>` when one applies (no `.github/ISSUE_TEMPLATE/` configured).
 - **PR template**: `.github/PULL_REQUEST_TEMPLATE.md`
 - **Local gate**: `make check`, `make test`, and `hk check --all` (also run `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py` when `scripts/` or `.github/workflows/release.yml` changes; for doc-only changes, run `hk check --all` and follow `.agents/skills/project-doc/references/verification.md`)
-- **Required CI checks**: None configured for pull requests (`.github/workflows/release.yml` runs `verify` on `ubuntu-latest` and `test` on `macos-latest` and `windows-latest` on pushes to `main` and release tags)
+- **Required CI checks**: `verify`, `test (macos-latest)`, and `test (windows-latest)` in `.github/workflows/release.yml`
 - **Merge strategy**: Rebase merge after rebasing onto `origin/main` and squashing branch commits locally (`gh pr merge "<pr>" --rebase --match-head-commit "<head-sha>"`)
 - **Commit convention**: Use the rules below; no Conventional Commits `type:` prefixes
-- **Changelog**: `none` (this repository does not maintain a `CHANGELOG.md`)
+- **Changelog**: `CHANGELOG.md` (user-facing surfaces: public Rust API, feature flags `image` and `wayland`, error variants, platform read/write/watch contracts, resource limits, and MSRV)
 
 ## Commit and PR conventions
 
@@ -35,6 +35,14 @@ Apply these rules to final branch commits and PR titles (because merges use `--r
 - **Trailers**: Never add `Signed-off-by` or fabricate `Co-authored-by` emails. Only add `Assisted-by: <agent> <version> (<provider>/<model>)` when the repository explicitly requires AI attribution, using real runtime metadata rather than model-invented values; omit it by default.
 - **Branch naming**: Use a short, descriptive lowercase `kebab-case` slug without a Conventional Commits prefix (prefix with `<issue>-` when linked to an Issue, such as `42-limit-validated-png-bytes`).
 - **Body files**: Allocate a separate `mktemp` file for each Issue or PR body, carry its absolute path across shells, delete only that file after successful creation, and retain it on failure for retry.
+
+## Changelog
+
+- **Same-PR update against latest tag**: Update `CHANGELOG.md` in the same pull request for significant user-visible changes by comparing the final behavior with the latest release tag rather than recording the sequence of commits that produced it.
+- **Verify shipped behavior first**: Before adding a breaking-change or bug-fix entry, verify from the latest release tag that the previous or faulty behavior shipped. If the affected surface or behavior is itself unreleased, describe only its final contract in the relevant feature entry and omit the development-only correction.
+- **Include and exclude**: Include breaking changes, changes to clipkit's user-facing surfaces (public Rust API, feature flags `image` and `wayland`, error variants, platform read/write/watch contracts, resource limits, and MSRV), new capabilities, correctness fixes, and meaningful performance improvements. Exclude tests, internal refactors, documentation, CI, tooling, and dependency maintenance unless they change user-observable behavior or resolve security advisories.
+- **Structure and category order**: Keep the permanent `## Unreleased` section at the top. Group entries under `### Breaking changes`, `### Notable changes`, `### New features`, `### Improvements`, `### Performance improvements`, and `### Bug fixes` in that order, adding only categories that contain entries.
+- **Phrasing and omissions**: Write one concise bullet per coherent user-observable outcome using consistent phrasing (`Remove ...`, `Disable ...`, or `<Surface> now ...` for breaking changes; `Add ...` for new features; imperative verbs for improvements; `Speed up ...` or `Reduce ...` for performance improvements; `<Surface> now ...` or `<Surface> no longer ...` for bug fixes). Give required migration steps for breaking changes, and omit pull request numbers, issue numbers, internal file paths or links, discarded intermediate contracts, and internal implementation mechanics.
 
 ## 1. Issue (when applicable)
 
@@ -57,7 +65,7 @@ git checkout main && git pull --ff-only &&
 
 ## 3. Implement and run the gate
 
-Follow `AGENTS.md` and run the local verification gate:
+Follow `AGENTS.md`, update `CHANGELOG.md` under `## Unreleased` per the Changelog rules for user-visible changes, and run the local verification gate:
 
 ```sh
 make check
@@ -110,11 +118,11 @@ If the branch has multiple intermediate commits for one goal, collapse them loca
 git push --force-with-lease origin HEAD
 ```
 
-Never use bare `--force`. If CI checks are configured on pull requests, wait for all required checks on the latest rebased PR head `<head-sha>` and inspect failures with `gh run view "<run-id>" --log-failed`; never bypass failed, pending, or skipped checks. Note that `.github/workflows/release.yml` runs on pushes to `main` and release tags rather than pull requests.
+Never use bare `--force`. Wait for all required CI checks on the latest rebased PR head `<head-sha>`, including `verify`, `test (macos-latest)`, and `test (windows-latest)` in `.github/workflows/release.yml`. A partial list of passing jobs is not a pass. Inspect failures with `gh run view "<run-id>" --log-failed`; never bypass failed, pending, or skipped required checks.
 
 ## 7. Merge when authorized
 
-Merge only on explicit user instruction; "merge when CI passes" authorizes waiting and then merging. Recheck Git status, active coordination sessions, that the branch is rebased onto latest `origin/main` with clean squashed commit(s), the PR head SHA, and any checks before merging. If another worker still depends on the branch or has unfinished PR changes, defer merge and cleanup without abandoning their work.
+Merge only on explicit user instruction; "merge when CI passes" authorizes waiting and then merging. Recheck Git status, active coordination sessions, that the branch is rebased onto latest `origin/main` with clean squashed commit(s), the PR head SHA, and CI before merging. If another worker still depends on the branch or has unfinished PR changes, defer merge and cleanup without abandoning their work.
 
 Merge using rebase merge (not GitHub `--squash` or `--merge`):
 
