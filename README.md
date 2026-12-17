@@ -2,6 +2,8 @@
 
 Read, write and watch the regular clipboard on macOS, Windows and Linux. The library needs no GUI, executor or history database.
 
+See [how clipkit reads and publishes a selection](docs/architecture.md) for source consistency, platform ownership and when a write can be retried.
+
 ## Getting started
 
 Use Rust 1.100 or newer. Add the [crate](https://crates.io/crates/clipkit) to your application's `Cargo.toml`:
