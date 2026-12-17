@@ -13,7 +13,7 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 - Read the relevant implementation and tests first. Preserve unrelated local changes. Update the manifest and lockfile together when changing dependencies.
 - Run `make check` and `make test` for Rust changes. Use `make fmt` separately for formatting. Review changes after fixes; do not stage them automatically. Local lint exceptions need `#[expect(..., reason = "...")]`.
 - Never replace the user's clipboard in a test. Follow [native test isolation](README.md#verification). Report which desktop tests ran; a cross-build does not verify native behavior.
-- Follow [contribution-flow](.agents/skills/contribution-flow/SKILL.md) for branches, commits, PRs, pre-merge squash-rebase, and merge authorization.
+- Follow [contribution-flow](.agents/skills/contribution-flow/SKILL.md) for branches, changelog updates, commits, PRs, pre-merge squash-rebase, and merge authorization.
 
 ## Library boundaries
 
@@ -25,4 +25,4 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 
 - Publish only `clipkit` to crates.io. Run `make check`, `make test` and `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`. Review `cargo package --locked --list` and run `cargo publish --locked --registry crates-io --dry-run` on the clean release commit.
 - After the first manual release, bind [release.yml](.github/workflows/release.yml) to the `crates-io` GitHub environment in [Trusted Publishing](https://crates.io/docs/trusted-publishing). Set the repository variable `CRATES_IO_PUBLISH` to `true` only after verifying the binding. Never store an API token in GitHub.
-- For subsequent releases, push an annotated `vMAJOR.MINOR.PATCH` tag matching the package version on a verified commit from `main`. Branch pushes only run checks. On failure, check the registry before retrying the same tag. The [release planner](scripts/check_crate_release.py) skips an existing version only if its archive, source commit and repository path match. Do not move release tags or retry a conflicting or yanked version.
+- For subsequent releases, push an annotated `vMAJOR.MINOR.PATCH` tag matching the package version on a verified commit from `main`. Pull requests and branch pushes only run checks. On failure, check the registry before retrying the same tag. The [release planner](scripts/check_crate_release.py) skips an existing version only if its archive, source commit and repository path match. Do not move release tags or retry a conflicting or yanked version.
