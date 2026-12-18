@@ -1,9 +1,7 @@
 name: Release
 
 on:
-  pull_request:
   push:
-    branches: [main]
     tags: ['v[0-9]*.[0-9]*.[0-9]*']
 
 permissions:
@@ -11,12 +9,16 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
   verify:
+    needs: check
     if: ${{ !github.event.deleted }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
       pending: ${{ steps.registry.outputs.pending }}
@@ -27,7 +29,6 @@ jobs:
           persist-credentials: false
 
       - name: Verify the source of a stable release
-        if: github.ref_type == 'tag'
         shell: bash
         run: |
           set -euo pipefail
@@ -39,20 +40,12 @@ jobs:
           test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
-      - name: Check the crate and release planner
-        run: |
-          rustup show active-toolchain
-          make check
-          make test
-          python3 -B -m unittest discover -s scripts -p test_check_crate_release.py
-          cargo package --locked --package clipkit
-
       - name: Check the tag version and any previous upload
         id: registry
-        if: github.ref_type == 'tag'
         shell: bash
         run: |
           set -euo pipefail
+          rustup show active-toolchain
           plan="$(cargo metadata --locked --no-deps --format-version 1 |
             python3 scripts/check_crate_release.py clipkit "${GITHUB_REF_NAME#v}" "$GITHUB_SHA")"
           case "$plan" in
@@ -62,28 +55,13 @@ jobs:
           esac
           echo "$plan" >> "$GITHUB_OUTPUT"
 
-  test:
-    if: ${{ !github.event.deleted }}
-    strategy:
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup show active-toolchain
-      - run: cargo test --locked --no-default-features
-      - run: cargo test --locked --all-features
-
   publish:
-    needs: [verify, test]
+    needs: [check, verify]
     if: >-
       github.repository == 'weihyo/clipkit' && github.ref_type == 'tag' &&
       needs.verify.outputs.pending == 'clipkit' && vars.CRATES_IO_PUBLISH == 'true'
     environment: crates-io
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
