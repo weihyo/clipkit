@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 
 CARGO ?= cargo
+export CARGO
 
 .PHONY: help build build-release check fmt fmt-check clippy doc test
 
@@ -19,19 +20,13 @@ fmt: ## Format Rust files
 	$(CARGO) fmt --all
 
 fmt-check: ## Check Rust formatting
-	$(CARGO) fmt --all -- --check
+	bash scripts/ci.sh fmt
 
 clippy: ## Lint all targets with minimal and full features
-	$(CARGO) clippy --locked --no-default-features --all-targets -- -D warnings
-	$(CARGO) clippy --locked --all-features --all-targets -- -D warnings
+	bash scripts/ci.sh lint
 
 doc: ## Build the API docs and reject warnings
-	RUSTDOCFLAGS="-D warnings" $(CARGO) doc --locked --no-deps --all-features
+	bash scripts/ci.sh doc
 
 test: ## Run non-destructive unit, integration and doc tests
-	$(CARGO) test --locked --no-default-features
-	$(CARGO) test --locked --features image
-ifeq ($(shell uname -s),Linux)
-	$(CARGO) test --locked --features wayland
-endif
-	$(CARGO) test --locked --all-features
+	bash scripts/ci.sh test
