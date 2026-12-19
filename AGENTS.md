@@ -11,9 +11,17 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 ## Working rules
 
 - Read the relevant implementation and tests first. Preserve unrelated local changes. Update the manifest and lockfile together when changing dependencies.
-- Run `make check` and `make test` for Rust changes. Use `make fmt` separately for formatting. Review changes after fixes; do not stage them automatically. Local lint exceptions need `#[expect(..., reason = "...")]`.
+- Use `make fmt` separately for formatting. Review changes after fixes; do not stage them automatically. Local lint exceptions need `#[expect(..., reason = "...")]`.
 - Never replace the user's clipboard in a test. Follow [native test isolation](README.md#verification). Report which desktop tests ran; a cross-build does not verify native behavior.
-- Follow [contribution-flow](.agents/skills/contribution-flow/SKILL.md) for branches, changelog updates, commits, PRs, pre-merge squash-rebase, and merge authorization.
+
+## Contributions
+
+For any change intended for commit, read [contribution-flow](.agents/skills/contribution-flow/SKILL.md) before starting. Keep the [pinned copy](.agents/contribution-flow.lock.json) unchanged between upgrades. Put project rules here.
+
+- Target `main` by default. Write commits and PRs in English. Issues are optional. When one applies, reuse it and include `Closes #<issue>` in the commit and [PR template](.github/PULL_REQUEST_TEMPLATE.md).
+- Run `make check`, `make test` and `hk check --all`. For documentation only, run `hk check --all` and follow [documentation verification](.agents/skills/project-doc/references/verification.md). Changes to `scripts/` or `.github/workflows/release.yml` also require `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`.
+- Compare user-visible changes with the latest release tag for [the changelog](CHANGELOG.md): public Rust API, `image` and `wayland` features, error variants, platform read/write/watch contracts, resource limits and MSRV. Follow [Releases](#releases) for publication.
+- Before merge, require all three [CI](.github/workflows/ci.yml) jobs on the latest PR head: `ci / Rust (ubuntu-24.04)`, `ci / Rust (macos-15)` and `ci / Rust (windows-2025)`.
 
 ## Library boundaries
 
