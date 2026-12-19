@@ -1,0 +1,28 @@
+# Merge and cleanup
+
+## Before merging
+
+Require maintainer permissions and explicit user authorization. “Merge when CI passes” includes waiting, not bypassing checks. Verify the PR against the target branch's current rules, including required approvals. Recheck Git status, active sessions and unfinished work. Defer if anyone still depends on the branch.
+
+1. Confirm the base and head repositories, branches and latest head SHA. Verify that the latest base tip is an ancestor of the reviewed head and the final commits are atomic. If not, return to [branch preparation](pull-request.md#prepare-the-final-head).
+2. Check every required job and aggregate gate on that head. A partial list, failed, pending, missing or skipped required check is not success. Inspect failures with `gh run view --repo OWNER/REPO RUN_ID --log-failed`. If the project and host require no CI, do not invent a check.
+3. Recheck the base tip, PR head and results immediately before merging. If either tip changed, repeat verification. Default to rebase merge, guarding the head:
+
+```sh
+gh pr merge "$pr" --repo "$base_repo" --rebase --match-head-commit "$reviewed_tip"
+```
+
+Do not request branch deletion as part of the merge. Confirm the PR actually reached `MERGED` at the reviewed head; queued is not merged. Record the merge commit.
+
+## Local cleanup
+
+After an authorized merge, clean up the local task branch by default unless asked to keep it. For managed worktrees use the coordinator's procedure. For an ordinary checkout, stop and retain the branch if any check fails:
+
+- Require a clean worktree, no Git operation in progress and no other worktree or session depending on the branch or current HEAD. Never delete a base or default branch.
+- Check `gh pr view "$pr" --repo "$base_repo" --json state,headRefOid` for `MERGED` at the exact local task tip. Fetch the confirmed base repository's target branch after the merge and record its commit as `base_tip`.
+- Run `git cherry "$base_tip" "$task_branch"`. Require success with no output or only lines prefixed with `-`. If patch equivalence cannot be established, keep the branch.
+- Switch to the confirmed local base branch only if it tracks the intended repository and can fast-forward to the fetched base tip. Fast-forward it to that tip. Recheck the task tip and usage before `git branch -d`. Only if Git refuses solely because rebase merge rewrote commit IDs, and all preservation and usage checks still pass, may you use `git branch -D` on that local task branch.
+
+Remote deletion needs separate explicit authorization, the same preservation and usage checks, confirmed ownership and an exact tip lease. Never delete another contributor's branch by default.
+
+Report the PR URL, verification and CI status, reviewed head, merge commit, current branch and cleanup outcome separately. Name retained branches or worktrees and blockers.
