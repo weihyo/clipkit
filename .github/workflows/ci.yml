@@ -15,4 +15,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: weihyo/workflows/.github/workflows/rust-ci.yml@v1
+    # Follow compatible v1 updates only for this read-only call without secrets.
+    uses: weihyo/workflows/.github/workflows/rust-ci.yml@v1 # arbitre ignore=unpinned-uses
+    with:
+      lint-actions: true
