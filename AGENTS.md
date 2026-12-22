@@ -21,7 +21,7 @@ For any change intended for commit, read [contribution-flow](.agents/skills/cont
 - Target `main` by default. Write commits and PRs in English. Issues are optional. When one applies, reuse it and include `Closes #<issue>` in the commit and [PR template](.github/PULL_REQUEST_TEMPLATE.md).
 - Run `make check`, `make test` and `hk check --all`. For documentation only, run `hk check --all` and follow [documentation verification](.agents/skills/project-doc/references/verification.md). Changes to `scripts/` or `.github/workflows/release.yml` also require `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`.
 - Compare user-visible changes with the latest release tag for [the changelog](CHANGELOG.md): public Rust API, `image` and `wayland` features, error variants, platform read/write/watch contracts, resource limits and MSRV. Follow [Releases](#releases) for publication.
-- Before merge, require all three [CI](.github/workflows/ci.yml) jobs on the latest PR head: `ci / Rust (ubuntu-24.04)`, `ci / Rust (macos-15)` and `ci / Rust (windows-2025)`.
+- Before merge, require every [CI](.github/workflows/ci.yml) job to pass on the latest PR head, including `Lint GitHub Actions` and the full Rust matrix on Ubuntu, macOS and Windows.
 
 ## Library boundaries
 
