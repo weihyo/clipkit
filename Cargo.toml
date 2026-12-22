@@ -114,6 +114,9 @@ unused_result_ok = "deny"
 [profile.dev]
 debug = "line-tables-only"
 
+[profile.dev.package."*"]
+debug = 0
+
 # Local release builds only. Applications choose their own profiles.
 [profile.release]
 lto = "fat"
