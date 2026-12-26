@@ -1,8 +1,14 @@
-# clipkit
+<h1 align="center">clipkit</h1>
 
-Read, write and watch the regular clipboard on macOS, Windows and Linux. The library needs no GUI, executor or history database.
+<p align="center">
+<a href="https://crates.io/crates/clipkit"><img src="https://img.shields.io/crates/v/clipkit" alt="crates.io"></a>
+<a href="https://docs.rs/clipkit/"><img src="https://img.shields.io/docsrs/clipkit" alt="docs.rs"></a>
+<a href="https://github.com/weihyo/clipkit/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+</p>
 
-See [how clipkit reads and publishes a selection](docs/architecture.md) for source consistency, platform ownership and when a write can be retried.
+<p align="center">Read, write, and watch the regular system clipboard on macOS, Windows, X11, and Wayland—with no GUI, executor, or history database.</p>
+
+See [how clipkit reads and publishes a selection](docs/architecture.md) for source consistency, platform ownership, and when a write can be retried.
 
 ## Getting started
 
@@ -85,3 +91,7 @@ Use these tests only in the environments specified below.
 - macOS: `cargo test --locked --features image test_private_pasteboard -- --ignored` uses private AppKit pasteboards.
 - Windows: the test **replaces the clipboard**. On a disposable desktop with clipboard synchronization disabled, set `CLIPKIT_TEST_DESKTOP=windows` and run `cargo test --locked --features image --test windows -- --ignored`.
 - Linux: the test **replaces the selection**. Inside an isolated X11 server or a private Wayland compositor with XWayland disabled, set `CLIPKIT_TEST_DESKTOP` to `x11` or `wayland` and run `cargo test --locked --all-features --test desktop -- --ignored`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
