@@ -23,7 +23,7 @@ Read the target project's root `AGENTS.md` even when invoked directly. Follow ap
 
 ## Verify and commit
 
-1. Wait for all included work before combined checks and staging. Run the full local checks required by the project. Use read-only checks when changes are not allowed. A targeted test is not a substitute. A documentation shortcut is local only.
+1. Wait for all included work before combined checks and staging. Run the full local checks required by the project. Use read-only checks when changes are not allowed. A targeted test is not a substitute. A local documentation shortcut never waives CI. Follow the project's [merge checks](references/maintainer.md#before-merging) for any reduced CI plan.
 2. Report checks run, failures and gaps. Do not proceed past a failed or unverified gate.
 3. When authorized, stage only ready task paths, including additions and deletions. Inspect `git diff --cached` and `git status --short`. Never bypass hooks. Review fixes and rerun checks before restaging.
 

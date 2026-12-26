@@ -21,7 +21,7 @@ For any change intended for commit, read [contribute](.agents/skills/contribute/
 - Write PRs in English.
 - Run `make check`, `make test` and `hk check --all`. For documentation only, run `hk check --all` and follow [documentation verification](.agents/skills/project-doc/references/verification.md). Changes to `scripts/` or `.github/workflows/release.yml` also require `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`.
 - Compare user-visible changes with the latest release tag for [the changelog](CHANGELOG.md): public Rust API, `image` and `wayland` features, error variants, platform read/write/watch contracts, resource limits and MSRV. Follow [Releases](#releases) for publication.
-- Before merge, require every [CI](.github/workflows/ci.yml) job to pass on the latest PR head, including `Lint GitHub Actions` and the full Rust matrix on Ubuntu, macOS and Windows.
+- Before merge, require the `CI` gate and every planned [CI](.github/workflows/ci.yml) job to pass on the latest PR head. Both plans require classification, Actions lint and all Ubuntu checks. Only PRs classified as `docs` can omit macOS and Windows. Pushes to `main` and release tags always run the full Rust matrix.
 
 ## Library boundaries
 
