@@ -46,4 +46,6 @@ The caller runs the watcher and controls its lifetime. The initial selection is 
 
 The shutdown handle wakes native event waits and Linux data waits. It cannot interrupt a callback. Wait for `run` to return before treating shutdown as complete. No watcher can recover every selection the system has already overwritten.
 
-The [access tests](../src/access.rs) simulate a source changing at the final check. The [public API tests](../tests/api.rs) cover cancellation before startup and invalid input without touching a desktop. To verify ownership and delivery on a real desktop, follow the [isolated native test instructions](../README.md#native-tests). A build or a simulated source cannot establish those results.
+The [access tests](../src/access.rs) simulate a source changing at the final check. The [public API tests](../tests/api.rs) cover cancellation before startup and invalid input without touching a desktop.
+
+[CI](../.github/workflows/ci.yml) runs the [Linux feature tests](../scripts/ci.sh) even when a documentation PR omits the macOS and Windows jobs. Changes to a backend always run all three platforms. Neither plan proves ownership or delivery on a live desktop. For those checks, follow the [isolated native test instructions](../README.md#native-tests).
