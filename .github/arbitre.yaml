@@ -1,0 +1,3 @@
+ignores:
+  - rule: unpinned-uses
+    uses: '/^((?i:actions)/[^@]+|weihyo/(workflows|homebrew-tap)/\.github/workflows/[^/@]+\.yml)@v[0-9]+$/'
