@@ -1,10 +1,6 @@
 # Pull requests
 
-## Issue and branch
-
-Reuse the task's Issue, including for delegated work. Check project policy before starting a branch. If an Issue is required but creating one is not authorized, stop and ask. Record any permitted exception as required by the project.
-
-For a new Issue or PR, prepare a separate body file with `mktemp`, retain its absolute path across shells and use `--body-file`. Delete only that file on success. On failure keep it and check the remote state before retrying. For Issue forms, answer every required field of the matching form in Markdown and apply its labels. Do not paste YAML. Specify the Issue repository with `gh issue create --repo OWNER/REPO` and record the number.
+## Set up a PR branch
 
 Identify three separate destinations before changing Git state:
 
@@ -14,17 +10,33 @@ Identify three separate destinations before changing Git state:
 
 Inspect `git remote -v` and the effective fetch and push URLs, including multiple push URLs. Do not infer ownership from remote names. Stop on ambiguity. For an ordinary clean, unoccupied checkout, fetch the confirmed base branch and create a new task branch from that fetched commit. Respect any coordinator assignment.
 
-## Publish and review
+## Create a PR or Issue
 
-With authorization, push only the intended head ref. Fill the repository's PR template or summarize motivation, result, linked Issue and verification. Specify the base repository, base branch and head explicitly. For example, for a personal fork with verified shell variables:
+For each new PR or Issue, prepare a separate body file with `mktemp`, retain its absolute path across shells and use `--body-file`. Delete only that file on success. On failure keep it and check the remote state before retrying.
+
+### Publish a PR
+
+Use the commit subject conventions for the title, without tracking numbers. Follow the project's template. Otherwise, use **Summary** for motivation and outcome and **Verification** for checks, results and gaps. Reuse a single commit's subject and body when they describe the whole change.
+
+Link a relevant Issue in the PR body only. Use `Closes #42` when the PR fully resolves it and targets the default branch, or `Related to #42` for context. Omit the line if there is no Issue.
+
+With authorization, push only the intended head ref. Set `pr_head` to the branch name for a same-repository PR or `OWNER:BRANCH` for a personal fork. Use the verified base repository and branch:
 
 ```sh
 git push -u "$push_remote" "HEAD:refs/heads/$head_branch" &&
   gh pr create --repo "$base_repo" --base "$base_branch" \
-    --head "$fork_owner:$head_branch" --title "$subject" --body-file "$body"
+    --head "$pr_head" --title "$subject" --body-file "$body"
 ```
 
-For a same-repository PR use the branch name alone as the head. Check the resulting PR's repository pair and branches, and report its URL and number.
+Check the resulting PR's repository pair and branches, and report its URL and number.
+
+### Track a problem
+
+Never open an Issue just to accompany a PR. If the project requires an Issue first and none exists, pause before starting the branch unless authorized to create one. Before opening an Issue, check for duplicates and reuse any match, including for delegated work. Keep unrelated findings out of the current PR.
+
+For Issue forms, answer every required field of the matching form in Markdown and apply its labels. Do not paste YAML. Specify the repository with `gh issue create --repo OWNER/REPO` and record the number.
+
+## Respond to review
 
 Before pushing review fixes, read the current PR from its base repository:
 
@@ -37,7 +49,7 @@ Match the base pair to the intended target and the head pair to the effective pu
 
 ## Prepare the final head
 
-After review, fetch the verified base branch again and rebase onto its exact tip. Squash intermediate commits locally into one atomic commit per goal, with final messages following the skill's conventions. Stop on unresolved conflicts. Rerun the project gate on the rewritten tip.
+After review, fetch the verified base branch again. Leave compliant history intact. With authorization, rebase onto the exact base tip if it is not already an ancestor of the head. Fold intermediate commits into their respective goals and correct messages only where needed. Stop on unresolved conflicts. Rerun the project gate on any rewritten tip.
 
 Never use bare force. If an authorized rewrite requires a non-fast-forward push, first confirm that the remote tip is the exact pre-rewrite commit you reviewed and incorporated. Use an explicit lease, not a newly refreshed tracking ref:
 
