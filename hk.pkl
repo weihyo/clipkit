@@ -26,7 +26,7 @@ hooks {
 steps {
   ["hk-validate"] = Builtins.hk_validate
   ["arbitre"] {
-    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
+    glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml", ".github/arbitre.yaml")
     check = new CommandSpec {
       command = new Command {
         argv = List("arbitre", "--no-online", "--shellcheck", "shellcheck")
