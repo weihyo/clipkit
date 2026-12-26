@@ -14,8 +14,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v1
+    with:
+      docs-files: |
+        AGENTS.md
+        CHANGELOG.md
+        docs/architecture.md
+
   ci:
+    needs: scope
     # Follow compatible v1 updates only for this read-only call without secrets.
     uses: weihyo/workflows/.github/workflows/rust-ci.yml@v1
     with:
       lint-actions: true
+      os: >-
+        ${{ needs.scope.outputs.scope == 'docs'
+          && '["ubuntu-24.04"]'
+          || '["ubuntu-24.04", "macos-15", "windows-2025"]' }}
+
+  gate:
+    name: CI
+    if: always()
+    needs: [scope, ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a valid plan and every planned job
+        shell: bash
+        env:
+          SCOPE: ${{ needs.scope.outputs.scope }}
+          CLASSIFY: ${{ needs.scope.result }}
+          RUST_CI: ${{ needs.ci.result }}
+        run: |
+          set -euo pipefail
+          [[ "$SCOPE" == full || ( "$GITHUB_EVENT_NAME" == pull_request && "$SCOPE" == docs ) ]]
+          [[ "$CLASSIFY" == success && "$RUST_CI" == success ]]
+          echo "Passed the $SCOPE plan." >> "$GITHUB_STEP_SUMMARY"

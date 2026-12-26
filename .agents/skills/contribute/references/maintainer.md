@@ -5,7 +5,7 @@
 Require maintainer permissions and explicit user authorization. “Merge when CI passes” includes waiting, not bypassing checks. Verify the PR against the target branch's current rules, including required approvals. Recheck Git status, active sessions and unfinished work. Defer if anyone still depends on the branch.
 
 1. Confirm the base and head repositories, branches and latest head SHA. Verify that the latest base tip is an ancestor of the reviewed head and the final commits are atomic with compliant messages. If not, return to [branch preparation](pull-request.md#prepare-the-final-head).
-2. Check every required job and aggregate gate on that head. A partial list, failed, pending, missing or skipped required check is not success. Inspect failures with `gh run view --repo OWNER/REPO RUN_ID --log-failed`. If the project and host require no CI, do not invent a check.
+2. Check every required job and gate on that head. For a change-based matrix, verify the selected plan against the target branch's policy, compare the actual jobs with the plan and require the gate and all planned jobs to pass. Never infer an exemption from filenames or runner availability. A partial list or a failed, cancelled, pending, missing or skipped required check is not success. Inspect failures with `gh run view --repo OWNER/REPO RUN_ID --log-failed`. If the project and host require no CI, do not invent a check.
 3. Recheck the base tip, PR head and results immediately before merging. If either tip changed, repeat verification. Use rebase merge only. If it is unavailable, stop rather than switching methods. Guard the reviewed head:
 
 ```sh
