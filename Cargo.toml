@@ -99,6 +99,7 @@ multiple_crate_versions = "allow"
 # Restriction lints
 allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
+deprecated_attributes_without_note = "deny"
 dbg_macro = "deny"
 todo = "deny"
 panic = "deny"
