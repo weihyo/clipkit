@@ -2,7 +2,7 @@
 amends "hk:/Config.pkl"
 import "hk:/Builtins.pkl"
 
-min_hk_version = "2.17.0"
+min_hk_version = "2.19.0"
 fail_fast = false
 recheck_after_fix = true
 
@@ -105,8 +105,8 @@ steps {
         sys.exit(failed)
         """#, mode, "{{files}}")
     }
-    check = new CommandSpec { command = lfCommand("check"); effect = "read" }
-    fix = new CommandSpec { command = lfCommand("fix"); effect = "write" }
+    check = new CommandSpec { command = lfCommand.apply("check"); effect = "read" }
+    fix = new CommandSpec { command = lfCommand.apply("fix"); effect = "write" }
   }
   ["check-symlinks"] = Builtins.check_symlinks
   ["destroyed-symlinks"] = Builtins.destroyed_symlinks
