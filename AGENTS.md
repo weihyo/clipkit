@@ -4,7 +4,7 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 
 ## Entry points
 
-- [README](README.md) covers use, feature selection and native test prerequisites. Use the [project-doc skill](.agents/skills/project-doc/SKILL.md) when editing or reviewing documentation.
+- [README](README.md) covers use, feature selection and native test prerequisites.
 - [Cargo.toml](Cargo.toml) defines the minimum supported Rust version and features. Use rustup with [rust-toolchain.toml](rust-toolchain.toml). Run `cargo fetch --locked` to cache dependencies. Keep `Cargo.lock` in version control.
 - [src/lib.rs](src/lib.rs) exposes the API. [src/backend.rs](src/backend.rs) defines the driver contract. Unit tests live beside the implementation; [tests](tests) exercises the public API and opt-in desktops.
 
@@ -14,12 +14,18 @@ A standalone Rust library for the regular system clipboard on macOS, Windows, X1
 - Use `make fmt` separately for formatting. Review changes after fixes; do not stage them automatically. Local lint exceptions need `#[expect(..., reason = "...")]`.
 - Never replace the user's clipboard in a test. Follow [native test isolation](README.md#verification). Report which desktop tests ran; a cross-build does not verify native behavior.
 
+## Documentation
+
+- Write documentation in English for Rust developers; no translation or documentation site is required. Keep short usage notes in [README](README.md) and API contracts in public rustdoc instead of creating a second API reference. Do not edit generated rustdoc output.
+- Check [Cargo.toml](Cargo.toml), [Makefile](Makefile), [src/lib.rs](src/lib.rs), [src/backend](src/backend) and [tests](tests) before changing behavioral claims. State prerequisites and failure handling before examples with side effects; use compiling `no_run` doctests for examples that require a desktop.
+- `make test` does not execute Rust code fences in `README.md`: compile changed README examples in a temporary path-dependent consumer without executing desktop operations. Verify relative links, heading anchors and `git diff --check` (and run `make check` when changing rustdoc).
+
 ## Contributions
 
 For any change intended for commit, read [contribute](.agents/skills/contribute/SKILL.md) before starting. Keep the [pinned copy](.agents/contribute.lock.json) unchanged between upgrades. Put project rules here.
 
 - Write PRs in English.
-- Run `make check`, `make test` and `hk check --all`. For documentation only, run `hk check --all` and follow [documentation verification](.agents/skills/project-doc/references/verification.md). Changes to `scripts/` or `.github/workflows/release.yml` also require `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`.
+- Run `make check`, `make test` and `hk check --all`. For documentation only, run `hk check --all` and follow [Documentation](#documentation). Changes to `scripts/` or `.github/workflows/release.yml` also require `python3 -B -m unittest discover -s scripts -p test_check_crate_release.py`.
 - Compare user-visible changes with the latest release tag for [the changelog](CHANGELOG.md): public Rust API, `image` and `wayland` features, error variants, platform read/write/watch contracts, resource limits and MSRV. Follow [Releases](#releases) for publication.
 - Before merge, require the `CI` gate and every planned [CI](.github/workflows/ci.yml) job to pass on the latest PR head. Both plans require classification, Actions lint and all Ubuntu checks. Only PRs classified as `docs` can omit macOS and Windows. Pushes to `main` and release tags always run the full Rust matrix.
 
