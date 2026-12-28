@@ -18,7 +18,7 @@ jobs:
   verify:
     needs: check
     if: ${{ !github.event.deleted }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       pending: ${{ steps.registry.outputs.pending }}
@@ -61,7 +61,7 @@ jobs:
       github.repository == 'weihyo/clipkit' && github.ref_type == 'tag' &&
       needs.verify.outputs.pending == 'clipkit' && vars.CRATES_IO_PUBLISH == 'true'
     environment: crates-io
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
