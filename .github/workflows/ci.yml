@@ -2,36 +2,33 @@ name: CI
 
 on:
   workflow_call:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 19 * * 0"
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scope:
-    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v1
-    with:
-      docs-files: |
-        AGENTS.md
-        CHANGELOG.md
-        docs/architecture.md
+    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v2
 
   ci:
     needs: scope
-    # Follow compatible v1 updates only for this read-only call without secrets.
-    uses: weihyo/workflows/.github/workflows/rust-ci.yml@v1
+    # Follow compatible v2 updates only for this read-only call without secrets.
+    uses: weihyo/workflows/.github/workflows/rust-ci.yml@v2
     with:
       lint-actions: true
-      os: >-
-        ${{ needs.scope.outputs.scope == 'docs'
-          && '["ubuntu-latest"]'
-          || '["ubuntu-latest", "macos-latest", "windows-latest"]' }}
+      plan: ${{ needs.scope.outputs.plan }}
+      linux-runner: ${{ needs.scope.outputs.linux-runner }}
+      cross-os: ${{ needs.scope.outputs.cross-os }}
 
   gate:
     name: CI
@@ -43,11 +40,12 @@ jobs:
       - name: Require a valid plan and every planned job
         shell: bash
         env:
-          SCOPE: ${{ needs.scope.outputs.scope }}
-          CLASSIFY: ${{ needs.scope.result }}
-          RUST_CI: ${{ needs.ci.result }}
+          PLAN: ${{ needs.scope.outputs.plan }}
+          REASON: ${{ needs.scope.outputs.reason }}
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          CI_RESULT: ${{ needs.ci.result }}
         run: |
           set -euo pipefail
-          [[ "$SCOPE" == full || ( "$GITHUB_EVENT_NAME" == pull_request && "$SCOPE" == docs ) ]]
-          [[ "$CLASSIFY" == success && "$RUST_CI" == success ]]
-          echo "Passed the $SCOPE plan." >> "$GITHUB_STEP_SUMMARY"
+          [[ "$PLAN" == full || ( ( "$GITHUB_EVENT_NAME" == pull_request || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ) ) && "$PLAN" == fast ) ]]
+          [[ "$SCOPE_RESULT" == success && "$CI_RESULT" == success ]]
+          echo "Passed $PLAN plan ($REASON)." >> "$GITHUB_STEP_SUMMARY"
