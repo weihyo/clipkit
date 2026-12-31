@@ -23,6 +23,8 @@ After an authorized merge, clean up the local task branch by default unless aske
 - Run `git cherry "$base_tip" "$task_branch"`. Require success with no output or only lines prefixed with `-`. If patch equivalence cannot be established, keep the branch.
 - Switch to the confirmed local base branch only if it tracks the intended repository and can fast-forward to the fetched base tip. Fast-forward it to that tip. Recheck the task tip and usage before `git branch -d`. Only if Git refuses solely because rebase merge rewrote commit IDs, and all preservation and usage checks still pass, may you use `git branch -D` on that local task branch.
 
-Remote deletion needs separate explicit authorization, the same preservation and usage checks, confirmed ownership and an exact tip lease. Never delete another contributor's branch by default.
+Check the live head repository (for example with `git ls-remote --heads` against the confirmed head remote or URL) before reporting a retained remote branch or asking to delete it; do not rely on cached `remotes/*` refs. Hosts with auto-delete on merge may already have removed the head branch. If it is gone, remove only the stale local remote-tracking ref for that merged branch (if present) and report it as removed by the host.
 
-Report the PR URL, verification and CI status, reviewed head, merge commit, current branch and cleanup outcome separately. Name retained branches or worktrees and blockers.
+Deleting a remote branch that still exists needs separate explicit authorization, the same preservation and usage checks, confirmed ownership and an exact tip lease. Never delete another contributor's branch by default.
+
+Report the PR URL, verification and CI status, reviewed head, merge commit, current branch and cleanup outcome separately. Distinguish remote branches removed by the host from retained branches, worktrees and blockers.
