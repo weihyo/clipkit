@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   checks:
-    uses: weihyo/workflows/.github/workflows/mise-ci.yml@42ee23ea3e40347f641574c345c0bb3fb3b40fd6
+    uses: weihyo/workflows/.github/workflows/mise-ci.yml@b9fa90187b2475fc20c133fa761b3b0d69fe3115
     with:
       platforms: '["linux","macos","windows"]'
       setup: true
