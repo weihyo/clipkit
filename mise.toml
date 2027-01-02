@@ -1,0 +1,53 @@
+# rustup resolves the channel, rustfmt and Clippy from rust-toolchain.toml.
+[tasks.setup]
+run = "rustup show active-toolchain"
+
+[tasks.build]
+shell = "bash -euo pipefail -c"
+run = '"${CARGO:-cargo}" build --locked'
+
+[tasks."build:release"]
+shell = "bash -euo pipefail -c"
+run = '"${CARGO:-cargo}" build --locked --release'
+
+[tasks.fmt]
+shell = "bash -euo pipefail -c"
+run = '"${CARGO:-cargo}" fmt --all'
+
+[tasks."fmt:check"]
+shell = "bash -euo pipefail -c"
+run = '"${CARGO:-cargo}" fmt --all -- --check'
+
+[tasks.lint]
+shell = "bash -euo pipefail -c"
+run = [
+  '"${CARGO:-cargo}" clippy --locked --no-default-features --all-targets -- -D warnings',
+  '"${CARGO:-cargo}" clippy --locked --all-features --all-targets -- -D warnings',
+]
+
+[tasks.doc]
+shell = "bash -euo pipefail -c"
+env.RUSTDOCFLAGS = "-D warnings"
+run = '"${CARGO:-cargo}" doc --locked --no-deps --all-features'
+
+[tasks.check]
+run = [{ task = "fmt:check" }, { task = "lint" }, { task = "doc" }]
+
+[tasks.test]
+shell = "bash -euo pipefail -c"
+run = '''
+os="${RUNNER_OS:-$(uname -s)}"
+if [[ "$os" == Linux && -n "${CI:-}" ]]; then
+  python3 -B -m unittest discover -s scripts -p test_check_crate_release.py
+  "${CARGO:-cargo}" package --locked --package clipkit
+fi
+"${CARGO:-cargo}" test --locked --no-default-features
+"${CARGO:-cargo}" test --locked --features image
+if [[ "$os" == Linux ]]; then
+  "${CARGO:-cargo}" test --locked --features wayland
+fi
+"${CARGO:-cargo}" test --locked --all-features
+'''
+
+[tasks.verify]
+run = [{ task = "check" }, { task = "test" }]

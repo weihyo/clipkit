@@ -48,4 +48,4 @@ The shutdown handle wakes native event waits and Linux data waits. It cannot int
 
 The [access tests](../src/access.rs) simulate a source changing at the final check. The [public API tests](../tests/api.rs) cover cancellation before startup and invalid input without touching a desktop.
 
-[CI](../.github/workflows/ci.yml) runs the [Linux feature tests](../scripts/ci.sh) even when a documentation PR omits the macOS and Windows jobs. Changes to a backend always run all three platforms. Neither plan proves ownership or delivery on a live desktop. For those checks, follow the [isolated native test instructions](../README.md#native-tests).
+[CI](../.github/workflows/ci.yml) runs the [Linux feature tests](../mise.toml) even when a documentation PR omits the macOS and Windows jobs. Changes to a backend always run all three platforms. Neither plan proves ownership or delivery on a live desktop. For those checks, follow the [isolated native test instructions](../README.md#native-tests).
