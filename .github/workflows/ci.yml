@@ -17,35 +17,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  scope:
-    uses: weihyo/workflows/.github/workflows/ci-scope.yml@v2
-
-  ci:
-    needs: scope
-    # Follow compatible v2 updates only for this read-only call without secrets.
-    uses: weihyo/workflows/.github/workflows/rust-ci.yml@v2
+  checks:
+    uses: weihyo/workflows/.github/workflows/mise-ci.yml@8cb0ca7fcefb1acb36f0dd96f60122535d7a8bde
     with:
+      platforms: '["linux","macos","windows"]'
+      setup: true
       lint-actions: true
-      plan: ${{ needs.scope.outputs.plan }}
-      linux-runner: ${{ needs.scope.outputs.linux-runner }}
-      cross-os: ${{ needs.scope.outputs.cross-os }}
+      cache-paths: target
+      cache-inputs: |
+        Cargo.lock
+        rust-toolchain.toml
 
   gate:
     name: CI
     if: always()
-    needs: [scope, ci]
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require a valid plan and every planned job
+      - name: Require every planned check
         shell: bash
         env:
-          PLAN: ${{ needs.scope.outputs.plan }}
-          REASON: ${{ needs.scope.outputs.reason }}
-          SCOPE_RESULT: ${{ needs.scope.result }}
-          CI_RESULT: ${{ needs.ci.result }}
-        run: |
-          set -euo pipefail
-          [[ "$PLAN" == full || ( ( "$GITHUB_EVENT_NAME" == pull_request || ( "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ) ) && "$PLAN" == fast ) ]]
-          [[ "$SCOPE_RESULT" == success && "$CI_RESULT" == success ]]
-          echo "Passed $PLAN plan ($REASON)." >> "$GITHUB_STEP_SUMMARY"
+          RESULT: ${{ needs.checks.result }}
+        run: '[[ "$RESULT" == success ]]'

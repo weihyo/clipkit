@@ -76,13 +76,15 @@ A write supplies data, not proof that another application pasted it. Use `write_
 
 ## Verification
 
-Run these commands at the repository root with rustup and Make. The pinned toolchain includes rustfmt and Clippy.
+For development, install [mise](https://mise.jdx.dev/), rustup and Bash (Git Bash on Windows). At the repository root, review [mise.toml](mise.toml), run `mise trust`, then `mise run setup` to select the [pinned toolchain](rust-toolchain.toml) with rustfmt and Clippy.
 
-- `make check` checks formatting, lints minimal and full builds, and builds the API documentation with warnings treated as errors.
-- `make test` runs the non-destructive feature matrix. It does not use your general clipboard.
-- `make fmt` formats Rust sources in place.
+- `mise run verify` runs `check` and then `test` once each.
+- `mise run check` checks formatting, lints minimal and full builds, and builds the API documentation with warnings treated as errors.
+- `mise run test` tests minimal, image and full builds, plus Wayland on Linux. It does not use your general clipboard. On a clean Linux checkout with Python 3, run `CI=true mise run test` to include the release planner tests and crate packaging check.
+- `mise run fmt` formats Rust sources in place.
+- `mise tasks` lists individual tasks. You can also run Cargo directly, for example `cargo test --locked --features image`.
 
-For local pre-commit checks, install hk 2.17 or newer, uv and Python 3, then run `hk install` in this repository. Run `hk check --all` to check files and run `make check` without fixing files. The pre-commit hook stops after fixes so you can review and stage them.
+For local pre-commit checks, install hk 2.19 or newer, uv and Python 3, then run `hk install` in this repository. Workflow checks also need arbitre 3.1.0 and ShellCheck. Run `hk check --all` to check files and run `mise run check` without fixing files. The pre-commit hook stops after fixes so you can review and stage them.
 
 ### Native tests
 
