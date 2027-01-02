@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: weihyo/workflows/.github/workflows/release-verify.yml@v2
+    uses: weihyo/workflows/.github/workflows/release-verify.yml@v3
 
   verify:
     needs: verify-ci
